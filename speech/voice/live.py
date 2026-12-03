@@ -18,14 +18,19 @@ Division of labour (the Live API has no tools of its own in client mode):
 Vendor contract: https://developers.openai.com/api/docs/guides/live (+ live-delegation,
 voice-webrtc). Billing is $0.05/min of session time on the OpenAI key, separate from the
 Hermes turn.
+
+This module also implements the Qwen-Omni Realtime WebSocket dialect for tool-free voice sessions.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from collections.abc import Iterable, Iterator
 from typing import Any, Dict, Optional
 from hermes_cli.urllib_security import open_credentialed_url
 
@@ -185,3 +190,144 @@ def create_webrtc_session(sdp_offer: str, history: Optional[list] = None) -> dic
         detail = exc.read().decode("utf-8", "replace")[:600]
         logger.warning("GPT-Live session creation failed: %s %s", exc.code, detail)
         raise RuntimeError(f"GPT-Live session creation failed ({exc.code}): {detail}") from exc
+
+
+QWEN_WS_ENDPOINT = "wss://cn-beijing.maas.qianwenaiapi.com/api-ws/v1/realtime"
+QWEN_INSTRUCTIONS = (
+    "Your role is to listen and speak. Delegate all actions and tool use to the Hermes "
+    "backend and relay its results to the user."
+)
+
+
+def _qwen_section() -> dict[str, Any]:
+    realtime = _voice_section().get("realtime")
+    qwen = realtime.get("qwen") if isinstance(realtime, dict) else None
+    return qwen if isinstance(qwen, dict) else {}
+
+
+def resolve_qwen_credentials() -> tuple[str, str, str, str]:
+    """Return the key, endpoint, model and voice. A missing key raises ValueError."""
+    from hermes_cli.config_defaults_voice import VOICE_DEFAULTS
+    from tools.tool_backend_helpers import resolve_provider_secret
+
+    qwen = _qwen_section()
+    defaults = VOICE_DEFAULTS["realtime"]["qwen"]
+    env_name = str(qwen.get("api_key_env") or "").strip() or defaults["api_key_env"]
+    api_key = resolve_provider_secret(env_name, "")
+    if not api_key:
+        raise ValueError(f"Qwen Realtime needs an API key in {env_name}")
+    base_url = str(qwen.get("base_url") or "").strip() or QWEN_WS_ENDPOINT
+    model = str(qwen.get("model") or "").strip() or defaults["model"]
+    voice = str(qwen.get("voice") or "").strip() or defaults["voice"]
+    return api_key, base_url, model, voice
+
+
+def qwen_ws_url(model: str, base_url: Optional[str] = None) -> str:
+    """Append the model unless the configured endpoint already selects one."""
+    if base_url is None:
+        base_url = _qwen_section().get("base_url")
+    url = (base_url or "").strip() or QWEN_WS_ENDPOINT
+    parts = urllib.parse.urlsplit(url)
+    if "model" in urllib.parse.parse_qs(parts.query, keep_blank_values=True):
+        return url
+    model_query = urllib.parse.urlencode({"model": model})
+    query = f"{parts.query}&{model_query}" if parts.query else model_query
+    return parts._replace(query=query).geturl()
+
+
+def build_qwen_session_update(
+    voice: str = "Tina", instructions: str = QWEN_INSTRUCTIONS,
+    modalities: Iterable[str] = ("text",),
+) -> dict[str, Any]:
+    return {
+        "type": "session.update",
+        "session": {"modalities": list(modalities), "voice": voice, "instructions": instructions},
+    }
+
+
+def qwen_item_create(text: str) -> dict[str, Any]:
+    return {
+        "type": "conversation.item.create",
+        "item": {"role": "user", "content": [{"type": "input_text", "text": text}]},
+    }
+
+
+def qwen_response_create() -> dict[str, Any]:
+    return {"type": "response.create", "response": {}}
+
+
+_QWEN_EVENT_KINDS = {
+    "session.created": "session_ready",
+    "session.updated": "session_ready",
+    "conversation.item.created": "item_created",
+    "response.text.delta": "text_delta",
+    "response.text.done": "text_done",
+    "response.done": "response_done",
+    "error": "error",
+}
+
+
+def classify_qwen_event(raw: dict) -> str:
+    return _QWEN_EVENT_KINDS.get(raw.get("type"), "other")
+
+
+def qwen_text_from_deltas(events: Iterable[dict]) -> str:
+    return "".join(event["delta"] for event in events if classify_qwen_event(event) == "text_delta")
+
+
+def _contains_tool_keys(value: Any) -> bool:
+    if isinstance(value, dict):
+        return bool({"tools", "functions"} & value.keys()) or any(
+            _contains_tool_keys(child) for child in value.values()
+        )
+    return isinstance(value, (list, tuple)) and any(_contains_tool_keys(child) for child in value)
+
+
+class QwenRealtimeSession:
+    """Synchronous JSON text frames for one Qwen WebSocket connection."""
+
+    def __init__(self, url: str, api_key: str, timeout: float = 30):
+        self.url = url
+        self._api_key = api_key
+        self.timeout = timeout
+        self._socket = None
+
+    def connect(self) -> None:
+        from websockets.sync.client import connect
+
+        if self._socket is not None:
+            raise RuntimeError("Qwen Realtime session is already connected")
+        self._socket = connect(
+            self.url, additional_headers={"Authorization": f"Bearer {self._api_key}"},
+            open_timeout=self.timeout,
+        )
+
+    def send(self, event: dict) -> None:
+        if self._socket is None:
+            raise RuntimeError("Qwen Realtime session is not connected")
+        if event.get("type") == "session.update" and _contains_tool_keys(event.get("session")):
+            raise ValueError("Qwen voice sessions cannot declare tools or functions")
+        self._socket.send(json.dumps(event, ensure_ascii=False))
+
+    def __iter__(self) -> Iterator[dict]:
+        """Yield a response's frames, including its terminal response.done or error.
+
+        The timeout covers the entire event sequence, including intermediate deltas.
+        Transport errors and premature closure propagate to the caller.
+        """
+        if self._socket is None:
+            raise RuntimeError("Qwen Realtime session is not connected")
+        deadline = time.monotonic() + self.timeout
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Timed out waiting for Qwen Realtime response")
+            event = json.loads(self._socket.recv(timeout=remaining))
+            yield event
+            if classify_qwen_event(event) in {"response_done", "error"}:
+                return
+
+    def close(self) -> None:
+        if self._socket is not None:
+            self._socket.close()
+            self._socket = None

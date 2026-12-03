@@ -1,0 +1,216 @@
+[
+ {
+  "event_id": "event_EIX8zvyeiyTR7RrJcweEv",
+  "type": "session.created",
+  "session": {
+   "id": "sess_ZnEyfPXO2sabO47OM8sfk",
+   "input_audio_transcription": {
+    "model": "qwen3-asr-flash-realtime"
+   },
+   "model": "qwen3.8-omni-flash-realtime",
+   "turn_detection": {
+    "threshold": 0.5,
+    "prefix_padding_ms": 300,
+    "create_response": true,
+    "interrupt_response": true,
+    "type": "server_vad",
+    "silence_duration_ms": 800
+   },
+   "voice": "Tina",
+   "output_audio_format": "pcm",
+   "input_audio_format": "pcm",
+   "object": "realtime.session",
+   "modalities": [
+    "text",
+    "audio"
+   ]
+  }
+ },
+ {
+  "event_id": "event_OV5jI5UQ3PbGEQjWM7Bmd",
+  "type": "session.updated",
+  "session": {
+   "id": "sess_ZnEyfPXO2sabO47OM8sfk",
+   "object": "realtime.session",
+   "model": "qwen3.8-omni-flash-realtime",
+   "modalities": [
+    "text"
+   ],
+   "instructions": "你是测试机器人，收到什么就简短复述什么",
+   "voice": "Tina",
+   "input_audio_format": "pcm16",
+   "output_audio_format": "pcm16",
+   "input_audio_transcription": {
+    "model": "qwen3-asr-flash-realtime"
+   },
+   "turn_detection": {
+    "type": "server_vad",
+    "threshold": 0.2,
+    "prefix_padding_ms": 300,
+    "silence_duration_ms": 800,
+    "create_response": true,
+    "interrupt_response": true
+   }
+  }
+ },
+ {
+  "event_id": "event_KPtBEGG339Wx6lLpsV3G5",
+  "type": "conversation.item.created",
+  "item": {
+   "id": "item_Xmc1oIMbz5GmmFNfinXUk",
+   "object": "realtime.item",
+   "status": "completed",
+   "role": "user",
+   "content": [
+    {
+     "type": "input_text",
+     "text": "请回复：链路通了"
+    }
+   ]
+  }
+ },
+ {
+  "event_id": "event_Yk1PpEkIHobvCMx2BGeEG",
+  "type": "response.created",
+  "response": {
+   "id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+   "object": "realtime.response",
+   "conversation_id": "conv_PIO6dgzCN6I96FOsplyil",
+   "status": "in_progress",
+   "modalities": [
+    "text"
+   ],
+   "voice": "Tina",
+   "output_audio_format": "pcm",
+   "output": []
+  }
+ },
+ {
+  "event_id": "event_AigqhBSoLiB2pmr3cub9a",
+  "type": "response.output_item.added",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "output_index": 0,
+  "item": {
+   "id": "item_TzcYLokFEPrhj5Hak392t",
+   "object": "realtime.item",
+   "type": "message",
+   "status": "in_progress",
+   "role": "assistant",
+   "content": []
+  }
+ },
+ {
+  "event_id": "event_CS6vQWQuh5Ju5Y4MyL3NR",
+  "type": "conversation.item.created",
+  "previous_item_id": "item_Xmc1oIMbz5GmmFNfinXUk",
+  "item": {
+   "id": "item_TzcYLokFEPrhj5Hak392t",
+   "object": "realtime.item",
+   "type": "message",
+   "status": "in_progress",
+   "role": "assistant",
+   "content": []
+  }
+ },
+ {
+  "event_id": "event_CQlQvzmYlEdyRksyditir",
+  "type": "response.content_part.added",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "item_id": "item_TzcYLokFEPrhj5Hak392t",
+  "output_index": 0,
+  "content_index": 0,
+  "part": {
+   "type": "text",
+   "text": ""
+  }
+ },
+ {
+  "delta": "收到",
+  "event_id": "event_LoXJ757qtlopJfulgFHNh",
+  "type": "response.text.delta",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "item_id": "item_TzcYLokFEPrhj5Hak392t",
+  "output_index": 0,
+  "content_index": 0
+ },
+ {
+  "text": "收到",
+  "event_id": "event_EwQiZDcuEtv2nK3p2SCLc",
+  "type": "response.text.done",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "item_id": "item_TzcYLokFEPrhj5Hak392t",
+  "output_index": 0,
+  "content_index": 0
+ },
+ {
+  "event_id": "event_I1WHBs7ZLa2LpvqXxmG44",
+  "type": "response.content_part.done",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "item_id": "item_TzcYLokFEPrhj5Hak392t",
+  "output_index": 0,
+  "content_index": 0,
+  "part": {
+   "type": "text",
+   "text": "收到"
+  }
+ },
+ {
+  "event_id": "event_G3WZQctUHAkkD8agVD7na",
+  "type": "response.output_item.done",
+  "response_id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+  "output_index": 0,
+  "item": {
+   "id": "item_TzcYLokFEPrhj5Hak392t",
+   "object": "realtime.item",
+   "type": "message",
+   "status": "completed",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text"
+    }
+   ]
+  }
+ },
+ {
+  "event_id": "event_AuCVWnCjaSHKuVLJYTUAs",
+  "type": "response.done",
+  "response": {
+   "id": "resp_M1Lw8AkQPCLEu2F8r5gIL",
+   "object": "realtime.response",
+   "conversation_id": "conv_PIO6dgzCN6I96FOsplyil",
+   "status": "completed",
+   "modalities": [
+    "text"
+   ],
+   "voice": "Tina",
+   "output_audio_format": "pcm",
+   "output": [
+    {
+     "id": "item_TzcYLokFEPrhj5Hak392t",
+     "object": "realtime.item",
+     "type": "message",
+     "status": "completed",
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "收到"
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "total_tokens": 30,
+    "input_tokens": 28,
+    "output_tokens": 2,
+    "input_tokens_details": {
+     "text_tokens": 28
+    },
+    "output_tokens_details": {
+     "text_tokens": 2
+    }
+   }
+  }
+ }
+]
