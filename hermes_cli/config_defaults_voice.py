@@ -14,6 +14,15 @@ VOICE_DEFAULTS = {
         "instructions": "",
         # optional "api_key" / "base_url" keys override the OpenAI audio credentials for this mode only
     },
+    "realtime": {
+        "provider": "openai",  # openai | qwen
+        "qwen": {
+            "base_url": "",
+            "model": "qwen3.8-omni-flash-realtime",
+            "voice": "Tina",
+            "api_key_env": "DASHSCOPE_API_KEY",
+        },
+    },
     "record_key": "ctrl+b",
     "submit_mode": "direct",  # TUI: direct submits immediately; draft = editable transcript
     "max_recording_seconds": 120,
