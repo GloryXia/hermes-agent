@@ -440,9 +440,9 @@ function shouldRenderPanelHeader(opts: {
   return opts.headerVisible || (opts.topEdge && !opts.verticalCollapse && !opts.portal)
 }
 
-/** The redesign draws no tab strip on a page or where its zone header says so; there the zone menu's
- *  strip toggle and disabled tab verbs are dead rows. A redesign zone that does strip (two docked
- *  panes) keeps them, and Classic always does. */
+/** In the redesign a page has no tab strip, and some zone headers fix the strip themselves; there the
+ *  zone menu's strip toggle and disabled tab verbs are dead rows. A redesign zone whose strip follows
+ *  its strip mode (two docked panes) keeps them, and Classic always does. */
 function zoneStripless(portal: boolean, headerStripless?: boolean, page?: boolean) {
   return portal && (Boolean(headerStripless) || Boolean(page))
 }

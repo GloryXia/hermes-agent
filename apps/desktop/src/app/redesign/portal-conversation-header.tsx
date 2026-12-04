@@ -101,6 +101,7 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
       conversationHeader: null,
       hideNewTab: true,
       pinFirstPaneId: OVERVIEW_PANE_ID,
+      stripless: true,
       stripTrailing: (
         <>
           {overflowCount > 0 && <PortalTabOverflowChip hiddenCount={overflowCount} tabs={toOverflowEntries()} />}
@@ -140,6 +141,7 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
       conversationBar: true,
       conversationHeader: <PortalConversationHeader paneId={options.active} />,
       hideNewTab: true,
+      stripless: true,
       stripTrailing:
         overflowCount > 0 ? (
           <PortalTabOverflowChip
