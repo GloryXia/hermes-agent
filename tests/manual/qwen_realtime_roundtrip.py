@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.voice_live import (
+from speech.voice.live import (
     QwenRealtimeSession,
     build_qwen_session_update,
     classify_qwen_event,
