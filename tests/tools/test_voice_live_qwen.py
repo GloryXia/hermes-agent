@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 
 from hermes_cli import config
-from tools import voice_live as live
+from speech.voice import live as live
 
 
 @pytest.fixture
