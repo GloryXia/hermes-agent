@@ -33,6 +33,9 @@ import urllib.request
 from collections.abc import Iterable, Iterator
 from typing import Any, Dict, Optional
 from hermes_cli.urllib_security import open_credentialed_url
+from hermes_cli.config_defaults_voice import VOICE_DEFAULTS
+from tools.tool_backend_helpers import resolve_provider_secret
+import websockets.sync.client
 
 logger = logging.getLogger(__name__)
 
@@ -207,9 +210,6 @@ def _qwen_section() -> dict[str, Any]:
 
 def resolve_qwen_credentials() -> tuple[str, str, str, str]:
     """Return the key, endpoint, model and voice. A missing key raises ValueError."""
-    from hermes_cli.config_defaults_voice import VOICE_DEFAULTS
-    from tools.tool_backend_helpers import resolve_provider_secret
-
     qwen = _qwen_section()
     defaults = VOICE_DEFAULTS["realtime"]["qwen"]
     env_name = str(qwen.get("api_key_env") or "").strip() or defaults["api_key_env"]
@@ -293,11 +293,9 @@ class QwenRealtimeSession:
         self._socket = None
 
     def connect(self) -> None:
-        from websockets.sync.client import connect
-
         if self._socket is not None:
             raise RuntimeError("Qwen Realtime session is already connected")
-        self._socket = connect(
+        self._socket = websockets.sync.client.connect(
             self.url, additional_headers={"Authorization": f"Bearer {self._api_key}"},
             open_timeout=self.timeout,
         )
