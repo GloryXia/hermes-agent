@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 
 from hermes_cli import config
-from speech.voice import live as live
+from speech.voice import live
 
 
 @pytest.fixture
@@ -74,7 +74,7 @@ def test_credentials_read_only_the_configured_env_name(monkeypatch):
 
 
 def test_credentials_defaults(monkeypatch):
-    monkeypatch.setattr(config, "load_config", lambda: {})
+    monkeypatch.setattr(config, "load_config", dict)
     monkeypatch.setenv("DASHSCOPE_API_KEY", "default-test-value")
     assert live.resolve_qwen_credentials() == (
         "default-test-value", live.QWEN_WS_ENDPOINT, "qwen3.8-omni-flash-realtime", "Tina",
